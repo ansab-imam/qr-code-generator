@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR Code Generator</title>
+  <meta name="description" content="Make QR codes for links, WiFi, contact cards, WhatsApp, email and phone. No tracking, no redirect links.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>QR Code Generator</h1>
+    <p>QR codes that point straight at your content: no tracking, no redirect links, no expiry. Everything runs in your browser.</p>
+  </header>
+
+  <main class="layout">
+    <form id="qr-form" class="panel" novalidate>
+      <section aria-labelledby="type-heading">
+        <h2 id="type-heading">What should it open?</h2>
+        <div class="segmented" role="radiogroup" aria-label="QR code type">
+          <label><input type="radio" name="type" value="url">Website</label>
+          <label><input type="radio" name="type" value="text">Text</label>
+          <label><input type="radio" name="type" value="wifi">WiFi</label>
+          <label><input type="radio" name="type" value="vcard">Contact</label>
+          <label><input type="radio" name="type" value="whatsapp">WhatsApp</label>
+          <label><input type="radio" name="type" value="email">Email</label>
+          <label><input type="radio" name="type" value="phone">Phone</label>
+        </div>
+
+        <div class="type-fields" data-type="url">
+          <label class="field"><span>Web address</span><input id="url" type="text" inputmode="url" placeholder="yourcompany.com/menu"></label>
+        </div>
+
+        <div class="type-fields" data-type="text">
+          <label class="field"><span>Text</span><textarea id="text" rows="4" placeholder="Any text: a voucher code, a serial number, a short note…"></textarea></label>
+        </div>
+
+        <div class="type-fields" data-type="wifi">
+          <div class="grid">
+            <label class="field"><span>Network name (SSID)</span><input id="ssid" type="text" autocomplete="off" spellcheck="false"></label>
+            <label class="field"><span>Password</span><input id="wifiPassword" type="text" autocomplete="off" spellcheck="false"></label>
+            <label class="field"><span>Security</span>
+              <select id="security">
+                <option value="WPA">WPA / WPA2 / WPA3</option>
+                <option value="WEP">WEP (old)</option>
+                <option value="nopass">None (open network)</option>
+              </select>
+            </label>
+            <label class="check"><input id="hidden" type="checkbox"> Hidden network</label>
+          </div>
+        </div>
+
+        <div class="type-fields" data-type="vcard">
+          <div class="grid">
+            <label class="field"><span>First name</span><input id="firstName" type="text" autocomplete="off"></label>
+            <label class="field"><span>Last name</span><input id="lastName" type="text" autocomplete="off"></label>
+            <label class="field"><span>Company</span><input id="org" type="text" autocomplete="off"></label>
+            <label class="field"><span>Job title</span><input id="jobTitle" type="text" autocomplete="off"></label>
+            <label class="field"><span>Phone</span><input id="vcPhone" type="tel" autocomplete="off"></label>
+            <label class="field"><span>Email</span><input id="vcEmail" type="email" autocomplete="off"></label>
+            <label class="field wide"><span>Website</span><input id="vcWebsite" type="text" inputmode="url" placeholder="yourcompany.com"></label>
+            <label class="field wide"><span>Street <span class="optional">optional</span></span><input id="street" type="text" autocomplete="off"></label>
+            <label class="field"><span>City</span><input id="city" type="text" autocomplete="off"></label>
+            <label class="field"><span>Region / state</span><input id="region" type="text" autocomplete="off"></label>
+            <label class="field"><span>Postcode</span><input id="postcode" type="text" autocomplete="off"></label>
+            <label class="field"><span>Country</span><input id="country" type="text" autocomplete="off"></label>
+            <label class="field wide"><span>Note <span class="optional">optional</span></span><input id="note" type="text" autocomplete="off"></label>
+          </div>
+        </div>
+
+        <div class="type-fields" data-type="whatsapp">
+          <div class="grid">
+            <label class="field wide"><span>WhatsApp number</span><input id="waPhone" type="tel" placeholder="+44 7700 900123"><small>Full international number with country code.</small></label>
+            <label class="field wide"><span>Pre-filled message <span class="optional">optional</span></span><textarea id="waMessage" rows="3"></textarea></label>
+          </div>
+        </div>
+
+        <div class="type-fields" data-type="email">
+          <div class="grid">
+            <label class="field wide"><span>Send to</span><input id="mailTo" type="email" placeholder="hello@yourcompany.com"></label>
+            <label class="field wide"><span>Subject <span class="optional">optional</span></span><input id="mailSubject" type="text"></label>
+            <label class="field wide"><span>Message <span class="optional">optional</span></span><textarea id="mailBody" rows="3"></textarea></label>
+          </div>
+        </div>
+
+        <div class="type-fields" data-type="phone">
+          <label class="field"><span>Phone number</span><input id="telPhone" type="tel" placeholder="+1 555 010 4477"></label>
+        </div>
+      </section>
+
+      <section aria-labelledby="look-heading">
+        <h2 id="look-heading">Look</h2>
+        <div class="grid">
+          <label class="field"><span>Foreground (dots)</span>
+            <span class="color-row"><input id="fgPicker" type="color" aria-label="Pick foreground colour"><input id="fg" type="text" maxlength="7" aria-label="Foreground hex code"></span>
+          </label>
+          <label class="field"><span>Background</span>
+            <span class="color-row"><input id="bgPicker" type="color" aria-label="Pick background colour"><input id="bg" type="text" maxlength="7" aria-label="Background hex code"></span>
+          </label>
+          <label class="field"><span>Error correction</span>
+            <select id="ecl">
+              <option value="L">L: recovers 7% damage</option>
+              <option value="M">M: recovers 15% damage</option>
+              <option value="Q">Q: recovers 25% damage</option>
+              <option value="H">H: recovers 30% damage</option>
+            </select>
+          </label>
+          <label class="field"><span>Image size</span>
+            <select id="size">
+              <option value="256">Small (up to 256 px)</option>
+              <option value="512">Medium (up to 512 px)</option>
+              <option value="1024">Large (up to 1024 px)</option>
+              <option value="2048">Print (up to 2048 px)</option>
+            </select>
+          </label>
+          <label class="field"><span>Quiet zone (modules)</span><input id="margin" type="number" min="0" max="20" step="1" inputmode="numeric"><small>The blank border scanners need. 4 is the standard.</small></label>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" id="reset">Reset</button>
+      </div>
+    </form>
+
+    <aside class="panel results" aria-live="polite">
+      <h2>Your QR code</h2>
+      <p id="error" class="error" hidden></p>
+      <div id="output">
+        <div class="qr-frame"><div id="preview"></div></div>
+        <p id="meta" class="meta"></p>
+        <p id="contrast" class="warning" hidden></p>
+        <div class="copy-row">
+          <button type="button" class="btn" id="download-png">Download PNG</button>
+          <button type="button" class="btn btn-ghost" id="download-svg">Download SVG</button>
+          <button type="button" class="btn btn-ghost" id="copy-text">Copy encoded text</button>
+        </div>
+        <p id="copy-status" class="muted" role="status"></p>
+        <details class="howto">
+          <summary>What's inside the code</summary>
+          <pre id="payload" class="payload"></pre>
+          <p class="muted">This is exactly what a phone reads. There is no short link or redirect in between, so the code keeps working forever and nobody counts the scans.</p>
+        </details>
+      </div>
+    </aside>
+  </main>
+
+  <script src="qr.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
