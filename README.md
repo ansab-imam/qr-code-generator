@@ -12,7 +12,7 @@ A small, dependency-free web app that makes QR codes for a website link, plain t
 - WiFi codes in the standard `WIFI:T:WPA;S:...;P:...;;` format, with `\ ; , : "` escaped correctly, plus WEP, open and hidden networks
 - WhatsApp links in the `https://wa.me/<number>?text=...` format, with the number cleaned to digits and the message URL-encoded
 - Email codes as `mailto:` links with optional subject and message, phone codes as `tel:` links
-- Foreground and background colour (colour picker or hex code)
+- Foreground and background colour (colour picker or hex code: `#1c2233`, short `#fff`, or without the `#`)
 - Warning when the colour contrast is too low to scan reliably, or when the code is light-on-dark
 - Error-correction level L, M, Q or H
 - Image size up to 256, 512, 1024 or 2048 px, using whole pixels per module so edges stay sharp
@@ -81,7 +81,7 @@ npm test
 Tests use Node's built-in `node:test` runner and cover:
 
 - **Payload builders:** WiFi escaping of `\ ; , : "`, open, WEP and hidden networks; vCard 3.0 output, escaping and empty fields; WhatsApp number cleaning and message encoding; `mailto:` subject and body encoding; `tel:` numbers; website links (including rejecting `javascript:` links); invalid input for every type
-- **Colour contrast:** contrast ratios and the low, poor and inverted warnings
+- **Colour contrast:** hex code parsing (`#rrggbb`, `#rgb`, with or without `#`), contrast ratios and the low, poor and inverted warnings
 - **Encoder against the spec:** byte capacities, data codeword totals for all 40 versions, the Reed-Solomon worked example, format and version information bits, alignment pattern positions
 - **Module size:** known inputs give the expected version and module count (for example `https://example.com` at level M is version 2, 25 × 25), and version boundaries step up by exactly one byte
 - **Round trip:** an independent reader in the test file decodes the matrix (format bits, unmasking, zigzag read, error-correction check per block) and gets the original text back for every version 1 to 40 at every level, and for all 8 masks

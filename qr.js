@@ -172,9 +172,18 @@
   // Colour contrast
   // ---------------------------------------------------------------------------
 
-  function parseHex(hex) {
+  // Accepts #rrggbb, #rgb, and either without the #, in any case.
+  // Returns lowercase #rrggbb, e.g. "FFF" -> "#ffffff", "#1C2233" -> "#1c2233".
+  function normaliseHex(hex) {
     const v = clean(hex);
-    if (!/^#[0-9a-f]{6}$/i.test(v)) throw new RangeError(`Colour must be a hex code like #1c2233 (got "${v}")`);
+    const digits = v.replace(/^#/, '');
+    if (/^[0-9a-f]{6}$/i.test(digits)) return `#${digits.toLowerCase()}`;
+    if (/^[0-9a-f]{3}$/i.test(digits)) return `#${digits.replace(/./g, '$&$&').toLowerCase()}`;
+    throw new RangeError(`Colour must be a hex code like #1c2233 or #fff (got "${v}")`);
+  }
+
+  function parseHex(hex) {
+    const v = normaliseHex(hex);
     return [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16));
   }
 
@@ -609,10 +618,8 @@
 
   // One <path>, horizontal runs merged, crisp at any zoom.
   function toSvg(qr, options = {}) {
-    const fg = options.fg || '#000000';
-    const bg = options.bg || '#ffffff';
-    parseHex(fg);
-    parseHex(bg);
+    const fg = normaliseHex(options.fg || '#000000');
+    const bg = normaliseHex(options.bg || '#ffffff');
     const margin = normaliseMargin(options.margin);
     const { total, pixels } = pixelLayout(qr.size, margin, options.size || 512);
     let d = '';
@@ -635,7 +642,7 @@
     buildPayload, buildUrl, buildText, buildWifi, buildVcard, buildWhatsapp, buildEmail, buildPhone,
     escapeWifi, escapeVcard, normalisePhone,
     // colour
-    contrastRatio, checkContrast,
+    normaliseHex, contrastRatio, checkContrast,
     // encoder
     encode, byteCapacity, numDataCodewords, numRawDataModules, rsEncode, formatInfoBits, versionInfoBits,
     alignmentPositions, penaltyScore, ECL, ECC_CODEWORDS_PER_BLOCK, NUM_ERROR_CORRECTION_BLOCKS,

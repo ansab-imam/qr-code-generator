@@ -48,7 +48,7 @@
 
   function syncPickers() {
     [['fg', 'fgPicker'], ['bg', 'bgPicker']].forEach(([text, picker]) => {
-      if (/^#[0-9a-f]{6}$/i.test($(text).value)) $(picker).value = $(text).value.toLowerCase();
+      try { $(picker).value = QR.normaliseHex($(text).value); } catch { /* not a valid hex code yet */ }
     });
   }
 
@@ -96,7 +96,8 @@
       const qr = QR.encode(payload, { ecl: state.ecl });
       const svg = QR.toSvg(qr, { fg: state.fg, bg: state.bg, margin, size: target });
       const layout = QR.pixelLayout(qr.size, margin, target);
-      current = { state, payload, qr, svg, margin, layout };
+      const colours = { fg: QR.normaliseHex(state.fg), bg: QR.normaliseHex(state.bg) };
+      current = { state, payload, qr, svg, margin, layout, colours };
 
       $('preview').innerHTML = svg;
       $('meta').innerHTML = `Version <strong>${qr.version}</strong> · <strong>${qr.size} × ${qr.size}</strong> modules · `
@@ -135,14 +136,14 @@
 
   function downloadPng() {
     if (!current) return;
-    const { qr, margin, layout, state } = current;
+    const { qr, margin, layout, colours } = current;
     const canvas = document.createElement('canvas');
     canvas.width = layout.pixels;
     canvas.height = layout.pixels;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = state.bg;
+    ctx.fillStyle = colours.bg;
     ctx.fillRect(0, 0, layout.pixels, layout.pixels);
-    ctx.fillStyle = state.fg;
+    ctx.fillStyle = colours.fg;
     qr.modules.forEach((row, y) => row.forEach((dark, x) => {
       if (dark) ctx.fillRect((x + margin) * layout.scale, (y + margin) * layout.scale, layout.scale, layout.scale);
     }));

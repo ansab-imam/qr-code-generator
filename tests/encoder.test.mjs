@@ -297,6 +297,10 @@ test('SVG has the right viewBox, colours and one rectangle per dark run', () => 
 test('SVG and margin validation', () => {
   const qr = encode('Hello');
   assert.throws(() => toSvg(qr, { fg: 'black' }), /hex code/);
+  // Short and #-less codes are written out in full so every SVG viewer reads them.
+  const svg = toSvg(qr, { fg: '000', bg: '#FFF' });
+  assert.match(svg, /<rect [^>]*fill="#ffffff"\/>/);
+  assert.match(svg, /<path [^>]*fill="#000000"\/>/);
   assert.throws(() => normaliseMargin(-1), /0 to 20/);
   assert.throws(() => normaliseMargin(2.5), /0 to 20/);
   assert.equal(normaliseMargin(''), 4);

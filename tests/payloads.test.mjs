@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 await import('../qr.js');
 const {
   buildPayload, buildUrl, buildText, buildWifi, buildVcard, buildWhatsapp, buildEmail, buildPhone,
-  escapeWifi, escapeVcard, normalisePhone, contrastRatio, checkContrast,
+  escapeWifi, escapeVcard, normalisePhone, normaliseHex, contrastRatio, checkContrast,
 } = globalThis.QR;
 
 // --- Website link ------------------------------------------------------------
@@ -221,7 +221,19 @@ test('contrast: flags low and poor contrast and light-on-dark codes', () => {
   assert.equal(checkContrast('#ffffff', '#000000').inverted, true);
 });
 
-test('contrast: rejects colours that are not 6-digit hex', () => {
-  assert.throws(() => checkContrast('#fff', '#000000'), /hex code/);
+test('colour: accepts #rrggbb, #rgb and codes without the #, in any case', () => {
+  assert.equal(normaliseHex('#1c2233'), '#1c2233');
+  assert.equal(normaliseHex('#1C2233'), '#1c2233');
+  assert.equal(normaliseHex('1c2233'), '#1c2233');
+  assert.equal(normaliseHex('#fff'), '#ffffff');
+  assert.equal(normaliseHex('F0a'), '#ff00aa');
+  assert.equal(normaliseHex(' #000 '), '#000000');
+  assert.deepEqual(checkContrast('#fff', '000'), checkContrast('#ffffff', '#000000'));
+});
+
+test('colour: rejects anything that is not a 3- or 6-digit hex code', () => {
+  for (const bad of ['red', '', '#ff', '#ffff', '#fffffff', '#ggg', '##fff', '#12345']) {
+    assert.throws(() => normaliseHex(bad), /hex code/, bad);
+  }
   assert.throws(() => checkContrast('red', '#000000'), /hex code/);
 });
